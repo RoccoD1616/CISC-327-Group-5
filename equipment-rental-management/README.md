@@ -90,7 +90,88 @@ equipment, no matches, blank or omitted searches, and record preservation.
 
 ## Tests
 
+Unit and integration tests (Flask test client, no server needed):
+
 ```bash
-python -m pytest -v
+python -m pytest -v --ignore=tests/e2e
 ```
+
+## Prerequisites
+
+- Python 3.12 and `pip`
+- Docker Desktop (Windows/macOS) or Docker Engine (Linux), checked with
+  `docker --version`
+- For the end-to-end tests: Playwright for Python and its Chromium browser.
+  `pytest-playwright` is listed in `requirements.txt`; the browser is
+  installed once with:
+
+```bash
+pip install -r requirements.txt     # includes pytest-playwright
+python -m playwright install chromium
+```
+
+## Running with Docker
+
+All commands are run from this folder (`equipment-rental-management/`,
+where the `Dockerfile` is). The container serves the app on
+`0.0.0.0:5000` inside the container; `-p 5000:5000` publishes it on
+**port 5000** of the host.
+
+| Step | Command |
+|---|---|
+| Build the image | `docker build -t cisc327-a4 .` |
+| Run the container | `docker run --rm -p 5000:5000 cisc327-a4` |
+| Open the app | <http://localhost:5000/> |
+| Stop the container | `Ctrl+C` in its terminal, or `docker stop <container-id>` (from `docker ps`) |
+| Run in the background instead | `docker run -d --rm --name erm -p 5000:5000 cisc327-a4`, then `docker stop erm` |
+
+The published image can be run without building it:
+
+```bash
+docker pull dpassailaigue/cisc327-a4:latest
+docker run --rm -p 5000:5000 dpassailaigue/cisc327-a4:latest
+```
+
+> **Data does not persist.** The app keeps everything in memory, exactly as
+> in Assignment 3. All equipment, renters and rentals are lost when the
+> container (or the local `python run.py` server) stops. There is no
+> database, volume or Docker Compose setup.
+
+The `.dockerignore` keeps `.git`, virtual environments, `__pycache__`,
+tests, coverage/Playwright output and local secrets out of the build
+context, and the image only copies `run.py`, `notification_service.py`
+and `app/`.
+
+## End-to-end (E2E) tests
+
+The browser-based tests in `tests/e2e/` use Playwright to drive the real
+HTML interface over HTTP. They do **not** start the app themselves, so
+start it first in one terminal, then run the tests from a second terminal.
+
+1. Start the app, **either** locally **or** in Docker (not both: they
+   share port 5000):
+
+   ```bash
+   python run.py                                # local
+   docker run --rm -p 5000:5000 cisc327-a4      # Docker
+   ```
+
+2. Run the tests (add `--headed` to watch the browser):
+
+   ```bash
+   python -m pytest tests/e2e -v --headed
+   ```
+
+The tests target `http://127.0.0.1:5000` by default. To use another
+address, pass `--base-url http://host:port` or set `E2E_BASE_URL`. If the
+app is not reachable, every E2E test fails with a message saying so.
+
+Each test creates the equipment and renters it needs with unique names,
+so the tests can run in any order, repeatedly, against a server that
+already holds data. Restart the app (or container) to start from empty.
+
+| File | Member | Scenarios |
+|---|---|---|
+| `tests/e2e/test_a4_dartagnan.py` | D'Artagnan Passailaigue | Check out and return equipment (success); check out an unknown equipment ID (error) |
+| `tests/e2e/test_a4_rocco.py` | Rocco DeStefano | Add and delete equipment (success); add a renter with an invalid email (error) |
 

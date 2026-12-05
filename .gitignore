@@ -14,3 +14,14 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Playwright / test output
+test-results/
+playwright-report/
+
+# Assignment handouts and generated reports (kept out of the repo)
+CISC-327*Assignment*.pdf
+*Assignment*4*.pdf
+*A4*Report*.docx
+*A4*Report*.pdf
+~$*.docx
