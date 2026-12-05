@@ -1,0 +1,48 @@
+# Keep the Docker build context small and free of local or private files.
+
+# Version control and CI
+.git
+.gitignore
+.github
+
+# Virtual environments
+.venv
+venv
+env
+
+# Python caches and bytecode
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+
+# Tests and test-generated files
+tests
+.pytest_cache
+.coverage
+.coverage.*
+htmlcov
+test-results
+playwright-report
+
+# Editors and OS files
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Secrets and local configuration
+.env
+.env.*
+*.pem
+*.key
+
+# Documents, reports and recordings
+*.pdf
+*.docx
+*.mp4
+*.mov
+
+# Docker files themselves
+Dockerfile
+.dockerignore
