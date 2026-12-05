@@ -173,5 +173,5 @@ already holds data. Restart the app (or container) to start from empty.
 | File | Member | Scenarios |
 |---|---|---|
 | `tests/e2e/test_a4_dartagnan.py` | D'Artagnan Passailaigue | Check out and return equipment (success); check out an unknown equipment ID (error) |
-| `tests/e2e/test_a4_rocco.py` | Rocco DeStefano | Add and delete equipment (success); add a renter with an invalid email (error) |
+| `tests/e2e/test_a4_rocco.py` | Rocco DeStefano |  |
 
